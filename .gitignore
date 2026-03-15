@@ -1,0 +1,8 @@
+# Build output
+target/
+
+# IDE metadata
+.idea/
+
+# OS files
+.DS_Store
