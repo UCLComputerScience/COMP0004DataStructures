@@ -74,6 +74,16 @@ public class BinaryTree<T extends Comparable<T>> implements Tree<T>
     /**
      * Insert an object into the tree.
      *
+     * Algorithm:
+     * Compare the current node value with the value being inserted.
+     * If the new value is greater, recurse into the right subtree.
+     * If there is no right child, create one and stop.
+     * Otherwise, recurse into the left subtree (including equal values).
+     * If there is no left child, create one and stop.
+     * This preserves the binary-search-tree ordering where left subtree
+     * values are less than or equal to the node, and right subtree values
+     * are greater than the node.
+     *
      * @param object object to insert into tree.
      */
     public void insert(final E object)
@@ -108,6 +118,14 @@ public class BinaryTree<T extends Comparable<T>> implements Tree<T>
      * Two objects are equal if they represent the same value according
      * to the compareTo method.
      *
+     * Algorithm:
+     * Compare the target value with the current node.
+     * If equal, return this node as the match.
+     * If the target is greater, recurse into the right child.
+     * If the target is smaller, recurse into the left child.
+     * If the chosen child reference is null, the value is not present and
+     * null is returned.
+     *
      * @param value Object representing value to find in tree.
      * @return  reference to matching node or null.
      */
@@ -133,6 +151,19 @@ public class BinaryTree<T extends Comparable<T>> implements Tree<T>
      * two children. In that case the left-most leaf node
      * of the right child is moved up the tree to replace the removed node.
      * Hand-evaluate some examples to see how this method works.
+     *
+     * Algorithm:
+     * Recurse down the tree using value comparisons to locate the node to
+     * remove. At each recursive return, reconnect the returned subtree root to
+     * the parent (`left` or `right`) so structural changes propagate upwards.
+     * When the target node is found:
+     * If it has no children, return null.
+     * If it has one child, return that child so it replaces the removed node.
+     * If it has two children, copy the minimum value from the right subtree
+     * (in-order successor) into the current node, then recursively remove that
+     * successor node from the right subtree.
+     * The method always returns the correct root of the current subtree so the
+     * caller can keep the full tree linked correctly.
      *
      * @param value Object representing value to remove from tree.
      * @param node Root node of the sub-tree currently being examined
@@ -170,6 +201,11 @@ public class BinaryTree<T extends Comparable<T>> implements Tree<T>
 
     /**
      * Helper method to find the left most leaf node in a sub-tree.
+     *
+     * Algorithm:
+     * The minimum value in a binary search tree subtree is found by following
+     * left child references until a node with no left child is reached.
+     * That node is returned as the minimum node.
      *
      * @param node TreeNode to be examined.
      * @return reference to left most leaf node or null.
@@ -260,8 +296,14 @@ public class BinaryTree<T extends Comparable<T>> implements Tree<T>
   /**
    * Simple in-order iterator class. An iterator object will sequence through
    * the values stored in the tree in ascending order.
-   * A deque used as a LIFO stack is used to keep track of where the iteration
-   * has reached in the tree.
+   * A deque is used as a LIFO stack to simulate the call stack of a recursive
+   * in-order traversal without recursion.
+   * The deque stores nodes whose left subtrees are already accounted for, but
+   * whose values have not yet been returned.
+   * On construction, all nodes on the left branch from the root are pushed so
+   * the smallest value is at the top.
+   * After returning a node, the iterator pushes the left branch of its right
+   * subtree so the next smallest value is ready at the top for the next call.
    * Note that if new items are added or removed during an iteration, there
    * is no guarantee that the iteration will continue correctly.
    */
@@ -279,6 +321,12 @@ public class BinaryTree<T extends Comparable<T>> implements Tree<T>
 
     /**
      * Get next object in sequence.
+     *
+     * Algorithm:
+     * Pop the node at the top of the deque; this is the next in-order node.
+     * Then process that node's right subtree by pushing its entire left spine
+     * onto the deque using pushLeft.
+     * Return the popped node's value.
      *
      * @return next object in sequence.
      *
@@ -309,6 +357,12 @@ public class BinaryTree<T extends Comparable<T>> implements Tree<T>
     /**
      * Helper method used to push node objects onto the deque to keep
      * track of the iteration.
+     *
+     * Algorithm:
+     * Starting from the given node, repeatedly push the current node and move
+     * to its left child until null is reached.
+     * This places the left-most reachable node at the top of the deque,
+     * which makes it the next node returned by next().
      */
     private void pushLeft(TreeNode<T> node)
     {
